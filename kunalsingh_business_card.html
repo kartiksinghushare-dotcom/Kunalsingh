@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunalsingh Hushare — Business Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #d9d7d2;
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 26px; padding: 34px 16px 60px;
+  }
+  h1 { color: #4a4944; font-size: 15px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+  .toolbar { display: flex; gap: 10px; }
+  .toolbar button {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .06em;
+    padding: 9px 18px; border-radius: 8px; border: 1px solid #b8b4a8;
+    background: #f6f2e9; color: #33322e; cursor: pointer;
+  }
+  .toolbar button:hover { background: #ece7da; }
+  .toolbar .primary { background: #33322e; color: #f6f2e9; border-color: #33322e; }
+  .side-label { color: #7c796f; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; margin-bottom: -16px; }
+
+  /* ---------- CARD BASE (3.5in x 2in) ---------- */
+  .card {
+    width: 700px; max-width: 94vw; aspect-ratio: 3.5 / 2;
+    container-type: size;
+    position: relative; overflow: hidden; border-radius: 10px;
+    background: #f6f2e9;
+    box-shadow: 0 16px 44px rgba(45,42,35,.20), 0 2px 8px rgba(45,42,35,.10);
+  }
+
+  /* ---------- FRONT: white left panel + photo right panel ---------- */
+  #front { cursor: pointer; }
+  .photo-panel {
+    position: absolute; inset: 0;
+    background: #e7e2d4; overflow: hidden;
+  }
+  .photo-panel .photo {
+    width: 100%; height: 100%; object-fit: cover;
+    display: none;                 /* tone + dark blend are baked into the image itself */
+  }
+  #front.has-photo .photo { display: block; }
+  .photo-panel .shade { display: none; }
+  .photo-hint {
+    position: absolute; top: 4cqh; bottom: 4cqh; right: 2.4cqw; width: 36cqw;
+    border: 1.5px dashed #beb9a8; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.8cqh;
+    color: #97927f; font-size: 1.8cqw; font-weight: 500; letter-spacing: .14em; text-align: center; line-height: 1.9;
+  }
+  .photo-hint svg { width: 4.6cqw; opacity: .65; }
+  #front.has-photo .photo-hint { display: none; }
+
+  .front-text {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 53%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-left: 7cqw;
+  }
+  .front-text .name {
+    font-family: 'Montserrat', sans-serif; font-weight: 700; color: #33322e;
+    font-size: 9.8cqh; line-height: 1.14; letter-spacing: .03em; text-transform: uppercase;
+  }
+  .front-text .rule { width: 8.6cqw; height: 3px; background: #33322e; margin: 4.8cqh 0 4.4cqh 2px; }
+  .front-text .role1 { color: #33322e; font-size: 2.3cqw; font-weight: 600; letter-spacing: .30em; margin-left: 2px; }
+  .front-text .role2 { color: #8b877a; font-size: 2.3cqw; font-weight: 500; letter-spacing: .30em; margin: 2.4cqh 0 0 2px; }
+  /* once the photo is in, text switches to cream over the dark blend */
+  #front.has-photo .name { color: #f6f2e9; }
+  #front.has-photo .rule { background: #f6f2e9; }
+  #front.has-photo .role1 { color: #f6f2e9; }
+  #front.has-photo .role2 { color: #d8d1bf; }
+
+  /* ---------- BACK: white, structured ---------- */
+  #back { background: #f6f2e9; }
+  #back .wm {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: .045; display: none;
+  }
+  #back.has-photo .wm { display: block; }
+
+  .back-name { position: absolute; top: 11.5cqh; left: 7cqw; }
+  .back-name .n {
+    font-family: 'Montserrat', sans-serif; font-weight: 700; color: #33322e;
+    font-size: 7.6cqh; letter-spacing: .04em; line-height: 1; text-transform: uppercase;
+  }
+  .back-name .rule { width: 7.4cqw; height: 3px; background: #33322e; margin: 2.6cqh 0 2.5cqh 1px; }
+  .back-name .t { color: #8b877a; font-size: 1.72cqw; font-weight: 500; letter-spacing: .26em; }
+
+  .contact {
+    position: absolute; left: 7cqw; bottom: 9.5cqh;
+    display: grid; grid-template-columns: auto auto auto; align-items: center; row-gap: 3.2cqh;
+  }
+  .contact .ic { width: 4.1cqw; height: 4.1cqw; display: block; grid-column: 1; }
+  .contact .div { width: 1px; background: #c9c3b2; margin: -1cqh 2.1cqw -1cqh 2.1cqw; grid-column: 2; grid-row: 1 / 4; }
+  .contact .val { grid-column: 3; color: #3a3934; font-size: 2.18cqw; font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+
+  .qr-wrap { position: absolute; right: 7cqw; bottom: 9.5cqh; text-align: right; }
+  .qr-label { color: #8b877a; font-size: 1.3cqw; font-weight: 600; letter-spacing: .24em; margin-bottom: 1.8cqh; }
+  .qr-box {
+    width: 16.6cqw; height: 16.6cqw; margin-left: auto;
+    background: #fffdf6; border: 1px solid #ddd7c6; border-radius: 8px; padding: 1cqw;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+  .qr-fallback { font-size: 1.3cqw; color: #666; text-align: center; line-height: 1.5; }
+
+  .tip { color: #78756b; font-size: 12px; max-width: 700px; text-align: center; line-height: 1.7; }
+
+  /* ---------- PRINT: A4 pages, card centered at exactly 3.5x2in ---------- */
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body { width: auto; height: auto; }
+    body { background: #fff; padding: 0; gap: 0; display: block; }
+    h1, .toolbar, .side-label, .tip { display: none !important; }
+    .card {
+      width: 3.5in; height: 2in; max-width: none; aspect-ratio: auto;
+      margin: 4.8in auto 0;            /* vertically centered on A4 */
+      border-radius: 0; box-shadow: none;
+      outline: 0.25pt solid #b5b0a4;   /* faint cut guide */
+      break-after: page; page-break-after: always;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .card:last-of-type { break-after: auto; page-break-after: auto; }
+    #front { cursor: default; }
+    .photo-hint { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Kunalsingh Hushare — Business Card</h1>
+<div class="toolbar">
+  <button class="primary" onclick="document.getElementById('file').click()">Add / Change Photo</button>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+<div class="toolbar">
+  <input type="url" id="qrlink" placeholder="Paste your hosted landing-page link…"
+         style="font-family:inherit;font-size:13px;padding:9px 12px;border-radius:8px;border:1px solid #b8b4a8;background:#fdfcf7;color:#33322e;width:300px;">
+  <button onclick="setQrLink()">Update QR</button>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<div class="side-label">Front</div>
+<div class="card" id="front" title="Click to add photo">
+  <div class="photo-panel">
+    <img class="photo" id="photoFront" alt="">
+    <div class="shade"></div>
+    <div class="photo-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+        <circle cx="12" cy="13" r="3.4"/>
+      </svg>
+      CLICK OR DROP<br>YOUR PHOTO HERE
+    </div>
+  </div>
+  <div class="front-text">
+    <div class="name">Kunalsingh<br>Hushare</div>
+    <div class="rule"></div>
+    <div class="role1">FITNESS COACH</div>
+    <div class="role2">SPORTS NUTRITIONIST</div>
+  </div>
+</div>
+
+<div class="side-label">Back</div>
+<div class="card" id="back">
+  <img class="wm" id="photoBack" alt="">
+  <div class="back-name">
+    <div class="n">Kunalsingh Hushare</div>
+    <div class="rule"></div>
+    <div class="t">FITNESS COACH · SPORTS NUTRITIONIST</div>
+  </div>
+
+  <div class="contact">
+    <!-- WhatsApp / mobile -->
+    <svg class="ic" viewBox="0 0 24 24">
+      <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l5-1.4A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#33322e" stroke-width="1.7"/>
+      <path transform="translate(6.7,6.7) scale(0.45)" fill="#33322e" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+    </svg>
+    <div class="div"></div>
+    <div class="val">+971 56 381 2616</div>
+
+    <!-- Email -->
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#33322e" stroke-width="1.7">
+      <rect x="2.6" y="5" width="18.8" height="14" rx="2.4"/>
+      <path d="M4 7l8 6 8-6"/>
+    </svg>
+    <div class="val">coachkunalsingh@gmail.com</div>
+
+    <!-- Instagram -->
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#33322e" stroke-width="1.7">
+      <rect x="3" y="3" width="18" height="18" rx="5.4"/>
+      <circle cx="12" cy="12" r="4.1"/>
+      <circle cx="17.1" cy="6.9" r="1.25" fill="#33322e" stroke="none"/>
+    </svg>
+    <div class="val">@kunalsingh_97</div>
+  </div>
+
+  <div class="qr-wrap">
+    <div class="qr-label" id="qrLabel">SCAN TO SAVE CONTACT</div>
+    <div class="qr-box" id="qr"></div>
+  </div>
+</div>
+
+<p class="tip">
+  Click the front card to add the photo (it also becomes a faint watermark on the back).
+  By default the QR saves the full contact to the phone. Once your landing page is hosted,
+  paste its link above and hit Update QR — then Print / Save as PDF (each side is exactly 3.5 × 2 in).
+</p>
+
+<script>
+  // ----- QR: vCard so a scan saves the full contact -----
+  const vcard = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:Hushare;Kunalsingh;;;',
+    'FN:Kunalsingh Hushare',
+    'TITLE:Fitness Coach | Sports Nutritionist',
+    'TEL;TYPE=CELL:+971563812616',
+    'EMAIL:coachkunalsingh@gmail.com',
+    'URL:https://www.instagram.com/kunalsingh_97',
+    'END:VCARD'
+  ].join('\n');
+
+  function renderQR(text, level) {
+    const el = document.getElementById('qr');
+    el.innerHTML = '';
+    try {
+      new QRCode(el, {
+        text: text, width: 512, height: 512,
+        colorDark: '#33322e', colorLight: '#fffdf6',
+        correctLevel: level
+      });
+    } catch (e) {
+      el.innerHTML = '<div class="qr-fallback">QR needs an internet<br>connection once —<br>then reload</div>';
+    }
+  }
+  renderQR(vcard, typeof QRCode !== 'undefined' ? QRCode.CorrectLevel.M : 0);
+
+  // Point the QR at the hosted landing page instead of the vCard
+  function setQrLink() {
+    let url = document.getElementById('qrlink').value.trim();
+    if (!url) { renderQR(vcard, QRCode.CorrectLevel.M); document.getElementById('qrLabel').textContent = 'SCAN TO SAVE CONTACT'; return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    renderQR(url, QRCode.CorrectLevel.Q);
+    document.getElementById('qrLabel').textContent = 'SCAN TO CONNECT';
+  }
+
+  // ----- Photo: click or drag onto the front card -----
+  const front = document.getElementById('front');
+  const back = document.getElementById('back');
+  const input = document.getElementById('file');
+
+  // Bake tone + gradient into flat pixels so PDFs/printers can't drop them
+  function coverDraw(ctx, img, W, H, fx, fy) {
+    const scale = Math.max(W / img.width, H / img.height);
+    const cw = W / scale, ch = H / scale;
+    const sx = Math.min(Math.max(img.width * fx - cw / 2, 0), img.width - cw);
+    const sy = Math.min(Math.max(img.height * fy - ch / 2, 0), img.height - ch);
+    ctx.drawImage(img, sx, sy, cw, ch, 0, 0, W, H);
+  }
+
+  function setPhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const W = 2100, H = 1200;   // 3.5x2in @ 600dpi
+
+        // FRONT: toned photo + dark blend, flattened
+        const cf = document.createElement('canvas');
+        cf.width = W; cf.height = H;
+        const fctx = cf.getContext('2d');
+        try { fctx.filter = 'grayscale(30%) sepia(8%) contrast(106%) brightness(97%)'; } catch (_) {}
+        coverDraw(fctx, img, W, H, 0.64, 0.28);
+        fctx.filter = 'none';
+        const g = fctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0.00, 'rgba(38,36,31,.90)');
+        g.addColorStop(0.30, 'rgba(38,36,31,.78)');
+        g.addColorStop(0.52, 'rgba(38,36,31,.42)');
+        g.addColorStop(0.72, 'rgba(38,36,31,.08)');
+        g.addColorStop(0.85, 'rgba(38,36,31,0)');
+        fctx.fillStyle = g;
+        fctx.fillRect(0, 0, W, H);
+        document.getElementById('photoFront').src = cf.toDataURL('image/jpeg', 0.92);
+
+        // BACK watermark: flattened grayscale
+        const cb = document.createElement('canvas');
+        cb.width = W; cb.height = H;
+        const bctx = cb.getContext('2d');
+        try { bctx.filter = 'grayscale(100%)'; } catch (_) {}
+        coverDraw(bctx, img, W, H, 0.64, 0.28);
+        document.getElementById('photoBack').src = cb.toDataURL('image/jpeg', 0.9);
+
+        front.classList.add('has-photo');
+        back.classList.add('has-photo');
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  front.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => setPhoto(input.files[0]));
+  ['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+  front.addEventListener('drop', e => { e.preventDefault(); setPhoto(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>
